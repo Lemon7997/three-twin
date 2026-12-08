@@ -38,6 +38,9 @@ jobs:
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
+        with:
+          # Pages 站点尚未创建时自动启用（GET /pages 404 的兜底）
+          enablement: true
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
