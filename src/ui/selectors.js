@@ -1,0 +1,45 @@
+/** UI 层：一次性查询所有需要刷新的 DOM 节点（避免每帧 querySelector） */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+export function collectUI(root = document) {
+  return {
+    machineName: $('#machine-name', root),
+    stepName: $('#step-name', root),
+    stepEn: $('#step-en', root),
+    stepNote: $('#step-note', root),
+    stepTime: $('#step-time', root),
+    stepBar: $('#step-bar-fill', root),
+    cycleBar: $('#cycle-bar-fill', root),
+    cycleTime: $('#cycle-time', root),
+    cycleCount: $('#cycle-count', root),
+    statusDot: $('#status-dot', root),
+    paramGrid: $('#param-grid', root),
+    stepFlow: $('#step-flow', root),
+    speedBtns: $$('#speed-group [data-speed]', root),
+    btnPause: $('#btn-pause', root),
+    btnStep: $('#btn-step', root),
+    btnLoop: $('#btn-loop', root),
+    btnReset: $('#btn-reset', root),
+    btnOverview: $('#btn-overview', root),
+    toggleXray: $('#toggle-xray', root),
+    toggleCutaway: $('#toggle-cutaway', root),
+    toggleExplode: $('#toggle-explode', root),
+    explodeRange: $('#explode-range', root),
+    explodeVal: $('#explode-val', root),
+    legendList: $('#legend-list', root),
+    selPanel: $('#sel-panel', root),
+    selName: $('#sel-name', root),
+    selCat: $('#sel-cat', root),
+    selStep: $('#sel-step', root),
+    selState: $('#sel-state', root),
+    selDesc: $('#sel-desc', root),
+    selClose: $('#sel-close', root),
+    selFocus: $('#sel-focus', root),
+    tooltip: $('#hover-tip', root),
+    fps: $('#fps', root),
+    quality: $('#quality', root),
+    statGood: $('#stat-good', root),
+    statYield: $('#stat-yield', root),
+  };
+}
