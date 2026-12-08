@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1016" />
+    <title>注塑机数字孪生 · Injection Molding Digital Twin</title>
+    <link rel="stylesheet" href="/src/ui/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- 全屏 3D 画布 -->
+      <div id="viewport" aria-label="3D 设备视图"></div>
+
+      <!-- ================= 左下：工序流程条 ================= -->
+      <section id="panel-flow" class="glass panel flow-panel">
+        <header class="panel-head"><span class="dot"></span>工艺流程<span class="hint">点击跳转工序</span></header>
+        <div id="step-flow" class="flow-track"></div>
+      </section>
+
+      <!-- ================= 左上：设备 / 当前工序 / 节拍 ================= -->
+      <section id="panel-status" class="glass panel status-panel">
+        <header class="panel-head">
+          <span id="status-dot" data-state="run"></span>
+          <span class="title">设备总览</span>
+        </header>
+        <h1 id="machine-name">海豚 ZH-160T 卧式注塑机</h1>
+        <div class="sub">3 号产线 · 液压肘杆式 · 锁模 160 t</div>
+        <div class="step-row">
+          <span class="step-badge" id="step-name">合模</span>
+          <span class="step-en" id="step-en">Mold Clamp</span>
+          <span class="step-time" id="step-time">0.0 / 4 s</span>
+        </div>
+        <div class="bar step-bar"><i id="step-bar-fill"></i></div>
+        <p class="step-note" id="step-note"></p>
+        <div class="cycle-row">
+          <span>节拍进度</span>
+          <div class="bar cycle-bar"><i id="cycle-bar-fill"></i></div>
+          <span class="mono" id="cycle-time">30.0 s</span>
+        </div>
+        <div class="stat-row">
+          <div><em>已产件数</em><b id="cycle-count">0</b></div>
+          <div><em>良品 / 总数</em><b id="stat-good">0 / 0</b></div>
+          <div><em>良品率</em><b id="stat-yield">97.5%</b></div>
+        </div>
+      </section>
+
+      <!-- ================= 右上：工艺参数 ================= -->
+      <section id="panel-params" class="glass panel params-panel">
+        <header class="panel-head"><span class="dot amber"></span>工艺参数<span class="hint live">实时</span></header>
+        <div id="param-grid" class="param-grid"></div>
+      </section>
+
+      <!-- ================= 选中信息 ================= -->
+      <section id="sel-panel" class="glass panel sel-panel">
+        <header class="panel-head">
+          <span class="dot"></span>部件信息
+          <button id="sel-close" class="icon-btn" title="取消选中">✕</button>
+        </header>
+        <h2 id="sel-name">—</h2>
+        <div class="tag-row"><span id="sel-cat" class="tag">—</span><span id="sel-step" class="tag ghost">—</span></div>
+        <div class="state-line">当前状态：<b id="sel-state">待机</b></div>
+        <p id="sel-desc" class="desc"></p>
+        <div class="sel-actions">
+          <button id="sel-focus" class="btn primary">聚焦此部件</button>
+        </div>
+      </section>
+
+      <!-- ================= 右下：显示模式 & 控制 ================= -->
+      <section id="panel-controls" class="glass panel control-panel">
+        <div class="ctrl-block">
+          <div class="ctrl-label">显示模式</div>
+          <label class="switch"><input type="checkbox" id="toggle-xray" /><span class="track"></span>内部透视（X-Ray）</label>
+          <label class="switch"><input type="checkbox" id="toggle-cutaway" /><span class="track"></span>剖切：料筒半开壳</label>
+          <label class="switch"><input type="checkbox" id="toggle-explode" /><span class="track"></span>爆炸视图</label>
+          <div class="range-row">
+            <input type="range" id="explode-range" min="0" max="1" step="0.01" value="0" disabled />
+            <span id="explode-val" class="mono">0%</span>
+          </div>
+        </div>
+        <div class="ctrl-block">
+          <div class="ctrl-label">节拍控制</div>
+          <div id="speed-group" class="btn-group">
+            <button data-speed="0.25" class="btn">0.25×</button>
+            <button data-speed="0.5" class="btn">0.5×</button>
+            <button data-speed="1" class="btn on">1×</button>
+            <button data-speed="2" class="btn">2×</button>
+            <button data-speed="4" class="btn">4×</button>
+          </div>
+          <div class="btn-group wrap">
+            <button id="btn-pause" class="btn wide"><span class="btn-icon">❚❚</span><span class="btn-label">暂停</span></button>
+            <button id="btn-step" class="btn">单步</button>
+            <button id="btn-loop" class="btn on">循环</button>
+            <button id="btn-reset" class="btn">复位视角</button>
+            <button id="btn-overview" class="btn ghost">总览</button>
+          </div>
+        </div>
+        <div class="ctrl-block">
+          <div class="ctrl-label">图例 · 配色</div>
+          <div id="legend-list" class="legend-grid"></div>
+        </div>
+        <div class="perf-row"><span id="quality">medium</span><span class="dot mini"></span><span id="fps">60 FPS</span></div>
+      </section>
+
+      <!-- 悬停提示 -->
+      <div id="hover-tip" class="hover-tip"></div>
+
+      <!-- 轻提示 -->
+      <div id="toast" class="toast"></div>
+
+      <!-- 加载 -->
+      <div id="loading" class="loading" role="status" aria-live="polite">
+        <div class="loader-ring"></div>
+        <p>正在程序化建模设备…</p>
+        <small id="loading-sub">生成机架 / 锁模单元 / 注射单元 / 管路 / 防护</small>
+      </div>
+      <noscript><p class="noscript">本页面需要启用 JavaScript</p></noscript>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
